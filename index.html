@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>SDGs 性別平權</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: url('1.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background-color: rgba(255,255,255,0.8);
+        }
+        #score {
+            font-weight: bold;
+        }
+        .house {
+            width: 100px;
+            height: 100px;
+            background: url('2.jpg') no-repeat center center;
+            background-size: contain;
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .house:hover {
+            transform: scale(1.1);
+        }
+        #modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px #000;
+            z-index: 100;
+            max-width: 400px;
+            text-align: center;
+            border: 3px solid #4CAF50;
+        }
+        #questionText {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 2px solid #2196F3;
+            border-radius: 5px;
+        }
+        .optionBtn {
+            display: block;
+            width: 80%;
+            margin: 8px auto;
+            padding: 8px;
+            border: 2px solid #f44336;
+            border-radius: 5px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .optionBtn:hover {
+            background-color: #f0f0f0;
+        }
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 50;
+        }
+        #nextAction {
+            margin-top: 15px;
+        }
+        button.nextBtn {
+            padding: 8px 15px;
+            margin-top: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>SDGs 性別平權</div>
+        <div>答對題數：<span id="score">0</span>/10</div>
+    </header>
+
+    <div id="houses"></div>
+
+    <div id="overlay"></div>
+    <div id="modal">
+        <div id="questionText"></div>
+        <div id="options"></div>
+        <div id="nextAction"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {q:"男女在職場應享有同等薪資待遇嗎？", options:["是","否","不一定","看情況"], answer:0},
+            {q:"女性也能擔任領導職位嗎？", options:["是","否","只限某些職業","視情況"], answer:0},
+            {q:"家庭家務應由誰負責？", options:["只女性","只男性","應共同分擔","無所謂"], answer:2},
+            {q:"教育機會男女應平等嗎？", options:["是","否","只給男生","只給女生"], answer:0},
+            {q:"孕婦工作權利應受到保障嗎？", options:["是","否","不一定","看公司"], answer:0},
+            {q:"職場性騷擾應受到懲處嗎？", options:["是","否","可忽略","僅口頭警告"], answer:0},
+            {q:"男性也能請育嬰假嗎？", options:["是","否","不行","視公司政策"], answer:0},
+            {q:"性別刻板印象是否應打破？", options:["是","否","沒必要","僅部分"], answer:0},
+            {q:"女性參與政治應受到鼓勵嗎？", options:["是","否","無所謂","看文化"], answer:0},
+            {q:"男女性別比例在企業應公平嗎？", options:["是","否","無所謂","看需求"], answer:0}
+        ];
+
+        let score = 0;
+
+        const housesContainer = document.getElementById('houses');
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('overlay');
+        const questionText = document.getElementById('questionText');
+        const optionsDiv = document.getElementById('options');
+        const nextAction = document.getElementById('nextAction');
+        const scoreDisplay = document.getElementById('score');
+
+        const houseElements = [];
+
+        // 隨機生成茅草屋位置
+        for(let i=0; i<10; i++){
+            const house = document.createElement('div');
+            house.className = 'house';
+            house.style.top = `${Math.random()*400 + 100}px`;
+            house.style.left = `${Math.random()*800 + 50}px`;
+            house.dataset.index = i;
+            house.addEventListener('click', () => showQuestion(i));
+            housesContainer.appendChild(house);
+            houseElements.push(house);
+        }
+
+        function showQuestion(index){
+            const q = questions[index];
+            if(q.answered) return; // 已答過不再顯示
+            questionText.textContent = q.q;
+            optionsDiv.innerHTML = '';
+            nextAction.innerHTML = '';
+            q.options.forEach((opt,i)=>{
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.className = 'optionBtn';
+                btn.addEventListener('click', () => checkAnswer(index,i));
+                optionsDiv.appendChild(btn);
+            });
+            overlay.style.display = 'block';
+            modal.style.display = 'block';
+        }
+
+        function checkAnswer(qIndex, selected){
+            const q = questions[qIndex];
+            const house = houseElements[qIndex];
+            if(selected === q.answer){
+                score++;
+                scoreDisplay.textContent = score;
+                alert('答對了！');
+                // 答對後消失屋子
+                house.style.display = 'none';
+            } else {
+                alert('答錯了！');
+            }
+            q.answered = true;
+            modal.style.display = 'none';
+            overlay.style.display = 'none';
+            checkEndGame();
+        }
+
+        function checkEndGame(){
+            if(questions.every(q => q.answered)){
+                modal.style.display = 'block';
+                overlay.style.display = 'block';
+                if(score >= 8){
+                    nextAction.innerHTML = `<p>恭喜！答對 ${score} 題，可前往下一關！</p>
+                                            <button class="nextBtn" onclick="location.href='level2.html'">下一關</button>`;
+                } else {
+                    nextAction.innerHTML = `<p>答對 ${score} 題，不夠 8 題，請重新挑戰！</p>
+                                            <button class="nextBtn" onclick="location.reload()">重新挑戰</button>`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
